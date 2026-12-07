@@ -23,7 +23,7 @@ PAGINAS = Path(__file__).resolve().parents[1] / "paginas"
 
 EDITOR = Editor(
     id="fotos", nombre="Editor de fotos", prefijo="/api/fotos", inicio="foto.html",
-    paginas=("foto.html", "foto-lienzo.html", "media.html", "estudio-tema.css", "estudio-iconos.js", "estudio-movil.js",
+    paginas=("foto.html", "foto-lienzo.html", "media.html", "estudio-tema.css", "estudio-iconos.js", "estudio-movil.js", "estudio-anfitrion.js",
              "vendor/minipaint/"),
     rutas=COMUNES | {
         "GET api/proyectos-foto", "GET api/proyecto-foto", "POST api/proyecto-foto",

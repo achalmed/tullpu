@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Estudio · Fotos y videos</title>
 <link rel="stylesheet" href="estudio-tema.css"><!-- tema único del estudio: tokens --est-* y componentes .est-* -->
+<script src="estudio-anfitrion.js"></script><!-- el tema del anfitrión (Qillqa): su paleta oscura, su tinta y su letra -->
 <script src="estudio-iconos.js"></script><!-- juego único de íconos de la interfaz: icono("nombre") -->
 <script src="estudio-movil.js" defer></script><!-- teléfono: paneles en cajones, cabecera deslizable -->
 <!--
@@ -104,12 +105,14 @@
        padding:6px 8px; cursor:pointer; text-align:left}
   .fmt:hover{border-color:var(--est-borde-fuerte)}
   .fmt.on{background:var(--est-acento-suave); border-color:var(--est-acento-linea)}
+  /* sobre el velo de lo elegido, el texto tenue baja a 4,15:1: sube al secundario (WCAG 1.4.3, 2026-11-14) */
+  .fmt.on span,.preset.on span{color:var(--est-texto-2)}
   .fmt b{display:block; font-size:var(--est-fs-sm); font-weight:var(--est-peso-fuerte)} .fmt span{color:var(--est-texto-3); font-size:var(--est-fs-xs)}
   .fmt[disabled]{opacity:.35; pointer-events:none}
 
   /* plantillas (presets) */
   .preset{display:flex; gap:9px; align-items:center}
-  .preset .ic{font-size:17px; width:24px; text-align:center; flex:none}
+  .preset .ic{font-size:16px; width:24px; text-align:center; flex:none}
   .preset .txt{flex:1; min-width:0}
   .preset b{display:block; font-size:var(--est-fs-base); font-weight:var(--est-peso-fuerte)} .preset span{color:var(--est-texto-3); font-size:var(--est-fs-xs)}
   .sub-tit{font:var(--est-peso-fuerte) var(--est-fs-xs)/1.2 var(--est-fuente); letter-spacing:.06em; text-transform:uppercase;
@@ -138,7 +141,7 @@
   .banco-sep .sep-linea{flex:1; height:1px; background:var(--est-borde-control)}
   .banco-sep .sep-nom{font-weight:var(--est-peso-fuerte); font-size:var(--est-fs-xs); color:var(--est-texto-2); white-space:nowrap;
     overflow:hidden; text-overflow:ellipsis; max-width:58%}
-  .banco-sep .sep-cnt{font-weight:var(--est-peso-fuerte); font-size:10px; color:var(--est-texto-3); background:var(--est-sup-4);
+  .banco-sep .sep-cnt{font-weight:var(--est-peso-fuerte); font-size:var(--est-fs-xs); color:var(--est-texto-3); background:var(--est-sup-4);
     border-radius:var(--est-radio-redondo); padding:1px 6px; flex:none}
   #banco{display:grid; grid-template-columns:repeat(3,1fr); gap:4px; max-height:228px; overflow-y:auto}
   #banco .mini{position:relative; aspect-ratio:1; border-radius:var(--est-radio-sm); overflow:hidden;
@@ -184,6 +187,13 @@
       border:1px solid var(--est-borde-control); border-radius:var(--est-radio); padding:0 8px; cursor:pointer;
       font-size:var(--est-fs-sm); color:var(--est-texto-2)}
   .tl-btn:hover{background:var(--est-sup-hover); color:var(--est-texto)}
+  /* En el teléfono la barra de recorte va arriba, a todo el ancho, y los botones bajan a una segunda fila: en una sola
+     fila desbordaba la página 193 px a 375 px (WCAG 1.4.10, 2026-11-14). */
+  @media (max-width:760px){
+    #timeline{flex-wrap:wrap; row-gap:6px}
+    #tl-barra{order:-1; flex:1 1 100%}
+    .tl-btn{min-height:40px}
+  }
 
   /* ---------- panel derecho ---------- */
   #props .vacio{color:var(--est-texto-3); font-size:var(--est-fs-sm); padding:6px 2px}
@@ -201,7 +211,7 @@
   #capas .capa button:hover{color:var(--est-texto)}
 
   /* ---------- modal y avisos ---------- */
-  #modal-fondo{position:fixed; inset:0; background:color-mix(in srgb,var(--grafito-950) 72%,transparent); display:none;
+  #modal-fondo{position:fixed; inset:0; background:color-mix(in srgb,var(--est-sup-0) 72%,transparent); display:none;
       place-items:center; z-index:40}
   #modal-fondo.on{display:grid}
   #modal{background:var(--est-sup-2); border:1px solid var(--est-borde-control); border-radius:var(--est-radio);
@@ -306,7 +316,7 @@
         <input type="range" id="tl-scrub" min="0" max="100" step="0.05" value="0">
       </div>
       <button class="tl-btn" id="tl-set-ini" title="El recorte empieza aquí"><i class="ico ico--sm" data-ico="marca-inicio"></i>Inicio</button>
-      <span class="t" id="tl-io">0:00 – fin</span>
+      <span class="t" id="tl-io">0:00 a fin</span>
       <button class="tl-btn" id="tl-set-fin" title="El recorte termina aquí">Fin<i class="ico ico--sm" data-ico="marca-fin"></i></button>
       <span class="est-sep"></span>
       <button class="tl-btn" id="tl-cortar" title="Dividir el tramo en el punto actual (multicorte)" aria-label="Dividir el tramo"><i class="ico ico--sm" data-ico="cortar"></i></button>
@@ -330,7 +340,7 @@
 <div id="sin-servidor"><div>
   <h2>El editor necesita el servidor local</h2>
   <p>Abre una terminal en <code>editor/</code> y ejecuta:</p>
-  <p style="font-size:18px"><code>./abrir-editor.sh</code></p>
+  <p style="font-size:16px"><code>./abrir-editor.sh</code></p>
   <p>Luego entra a <span class="enlace">http://127.0.0.1:8099/media.html</span><br>
   (el servidor conecta el banco de fotos, las plantillas y la exportación de video).</p>
 </div></div>
@@ -472,7 +482,7 @@ function pintarRevelado(){
     + `<div class="fila"><button class="p-btn" id="rv-byn" style="flex:1">◐ B/N</button>
        <button class="p-btn" id="rv-reset" style="flex:1">↺ Original</button></div>
        <div style="font-size:11px;color:var(--ui-texto2)">Se aplica igual al exportar
-       (foto y video). El diseño (marcos, textos) vive en el editor 🎨.</div>`;
+       (foto y video). El diseño (marcos, textos) vive en el editor.</div>`;
   const liga = (id,clave)=>{ const el=$(id);
     el.oninput = e=>{ S.ajustes[clave] = +e.target.value; dibujar(); };
     el.onchange = ()=>Hist.marcar();
@@ -555,16 +565,16 @@ function pintarMejora(){
   const m = Mejora._st(), info = m.info || {};
   const acc = "var(--est-acento)", avisoTxt = "var(--est-aviso)";   // cromo del estudio, no la marca del perfil
   let estado;
-  if(m.cargando) estado = `<div style="font-weight:600">⏳ Mejorando la foto…</div>`;
+  if(m.cargando) estado = `<div style="font-weight:600">Mejorando la foto…</div>`;
   else if(info.ok){
-    const ico = info.necesita ? "⚠️" : "✓";
+    const ico = info.necesita ? icono("aviso","ico--sm") : "✓";
     estado = `<div style="font-weight:600;color:${info.necesita?avisoTxt:'var(--ui-texto2)'}">${ico} ${esc(info.etiqueta||"")}`
-      + (info.necesita ? " — " + esc(info.motivo) : "")
+      + (info.necesita ? ": " + esc(info.motivo) : "")
       + (m.activa ? ` · <span style="color:var(--est-exito)">Mejora aplicada ✓</span>` : "") + `</div>`
       + `<div style="font-size:11px;color:var(--ui-texto2)">${info.w}×${info.h}px`
       + (m.activa && S.medio.nat ? ` → <b>${S.medio.nat.w}×${S.medio.nat.h}px</b>` : "") + `</div>`;
   } else estado = "";
-  const niv = (v,l)=>`<button class="p-btn" data-niv="${v}" style="flex:1${m.nivel===v?`;background:${acc};color:#fff`:""}">${l}</button>`;
+  const niv = (v,l)=>`<button class="p-btn" data-niv="${v}" style="flex:1${m.nivel===v?`;background:${acc};color:var(--est-texto-sobre-acento)`:""}">${l}</button>`;
   const p = m.params || {};
   const sld = (id,lab)=>{ const v = p[id]; const auto = (v==null||v<0);
     return `<div class="fila"><label>${lab}${auto?' <span style="opacity:.5">(auto)</span>':''}</label>
@@ -574,8 +584,8 @@ function pintarMejora(){
     + `<div class="fila" style="gap:4px;margin-top:6px">${niv("suave","Suave")}${niv("auto","Automática")}${niv("intensiva","Intensiva")}</div>`
     + sld("nitidez","Nitidez") + sld("ruido","Reducción de ruido") + sld("claridad","Claridad")
     + `<div class="fila" style="gap:4px"><label>Resolución</label>
-        <button class="p-btn" data-res="-1" style="flex:1${(res==null||res<0)?`;background:${acc};color:#fff`:""}">Auto</button>
-        <button class="p-btn" data-res="2048" style="flex:1${res===2048?`;background:${acc};color:#fff`:""}">Máxima</button></div>`
+        <button class="p-btn" data-res="-1" style="flex:1${(res==null||res<0)?`;background:${acc};color:var(--est-texto-sobre-acento)`:""}">Auto</button>
+        <button class="p-btn" data-res="2048" style="flex:1${res===2048?`;background:${acc};color:var(--est-texto-sobre-acento)`:""}">Máxima</button></div>`
     + `<div class="fila" style="gap:4px;margin-top:6px">
         <button class="p-btn" id="mej-comp" style="flex:1" title="Mantén pulsado para ver el original">⇆ Comparar</button>
         <button class="p-btn" id="mej-rest" style="flex:1">↩ Restaurar original</button></div>`
@@ -1444,8 +1454,8 @@ $("#btn-zoom-fit").onclick = ()=>ajustarVista(true);
 window.addEventListener("resize", ()=>ajustarVista(true));
 
 /* ---------------- Video: línea de tiempo (MULTICORTE) ----------------
-   El video se maneja como TRAMOS conservados (S.video.segs). ✂ divide el
-   tramo bajo el punto de reproducción; 🗑 lo quita; la vista previa salta
+   El video se maneja como TRAMOS conservados (S.video.segs). «Dividir» corta el
+   tramo bajo el punto de reproducción; «Quitar» lo elimina; la vista previa salta
    los huecos; la exportación une los tramos (ffmpeg concat). */
 function segsV(){
   if(!S.video.segs || !S.video.segs.length)
@@ -1510,13 +1520,13 @@ $("#tl-cortar").onclick = ()=>{ if(!esVideo()) return;
     toast("Lleva el punto ▶ al interior del tramo para dividirlo"); return; }
   ss.splice(i, 1, {ini:x.ini, fin:t}, {ini:t, fin:x.fin});
   normalizarSegs(); actualizarTimeline(true); Hist.marcar();
-  toast("Tramo dividido ✂ — párate en la parte que sobra y pulsa 🗑"); };
+  toast("Tramo dividido: párate en la parte que sobra y pulsa «Quitar el tramo»"); };
 $("#tl-quitar").onclick = ()=>{ if(!esVideo()) return;
   const ss = segsV();
   if(ss.length <= 1){ toast("Es el único tramo: ajústalo con ⟦ y ⟧"); return; }
   ss.splice(segEn(elMedio.currentTime), 1);
   normalizarSegs(); actualizarTimeline(true); Hist.marcar();
-  toast("Tramo quitado — la vista previa salta el hueco"); };
+  toast("Tramo quitado: la vista previa salta el hueco"); };
 function actualizarTimeline(fuerte=false){
   if(!esVideo()) return;
   const d = S.video.dur || 1;
@@ -1526,7 +1536,7 @@ function actualizarTimeline(fuerte=false){
   const ss = segsV();
   $("#tl-io").textContent = ss.length > 1
     ? ss.length+" tramos · "+fmtT(durSegs())
-    : "⟦ "+fmtT(S.video.ini)+" – "+fmtT(S.video.fin)+" ⟧";
+    : "⟦ "+fmtT(S.video.ini)+" a "+fmtT(S.video.fin)+" ⟧";
   const cont = $("#tl-rangos"), barra = $("#tl-barra").clientWidth;
   const iAct = segEn(elMedio.currentTime);
   cont.innerHTML = ss.map((x,i)=>
@@ -1554,7 +1564,7 @@ function pintarBanco(){
   const mini = (it,i)=>`<div class="mini" data-i="${i}" title="${esc(it.name)}${it.credito? "\n"+esc(it.credito):""}">
       ${bancoTab==="fotos"
         ? `<img loading="lazy" decoding="async" src="${api("/miniatura/"+it.url.slice(it.url.indexOf("/banco/")+7))}">`
-        : `<video preload="metadata" src="${it.url}#t=0.4"></video><span class="vid">🎬</span>`}</div>`;
+        : `<video preload="metadata" src="${it.url}#t=0.4"></video><span class="vid">${icono("video","ico--sm")}</span>`}</div>`;
   let html="";
   const unSolo = grupos.size<=1;
   for(const [g,items] of grupos){
@@ -1564,7 +1574,7 @@ function pintarBanco(){
     html+=items.map(({it,i})=>mini(it,i)).join("");
   }
   $("#banco").innerHTML = html || `<div class="vacio" style="grid-column:1/-1;color:var(--ui-texto2)">
-      (vacío${bancoFiltro?" en «"+esc(bancoFiltro)+"»":" — sube archivos o agrégalos a recursos/"})</div>`;
+      (vacío${bancoFiltro?" en «"+esc(bancoFiltro)+"»":"; sube archivos o agrégalos a recursos/"})</div>`;
   $$("#banco-etiquetas [data-tag]").forEach(t=>t.onclick = ()=>{ bancoFiltro=t.dataset.tag; pintarBanco(); });
   $$("#banco .mini").forEach(el=>el.onclick = ()=>{
     const it = lista[+el.dataset.i];
@@ -1599,7 +1609,7 @@ function pintarComponentes(){
   if(!esV){
     $("#componentes").innerHTML = `<div class="vacio" style="color:var(--ui-texto2);font-size:12px">
       El diseño de fotos (marcos, textos, cintillos) migró al
-      <a class="enlace" href="editor.html">editor de Publicaciones 🎨</a>, donde cada
+      <a class="enlace" href="editor.html">editor de Publicaciones</a>, donde cada
       pieza del marco es una capa editable. Aquí se revela la foto: luz, color y encuadre.</div>`;
     return;
   }
@@ -1616,7 +1626,7 @@ function pintarComponentes(){
             ${esc(MARCOS[m].nombre)}</option>`).join("");
         })()}</select></div>
         <button class="p-btn" id="c-marco-edit">✎ Editar este marco (textos, colores, elementos)</button>
-        <div style="font-size:11.5px;color:var(--ui-texto2)">Todo es editable:
+        <div style="font-size:var(--est-fs-xs);color:var(--ui-texto2)">Todo es editable:
         nombre y cargo, colores por rol, tamaño, logo, monograma…</div></div>
     </div>
     ${esV ? `
@@ -1628,7 +1638,7 @@ function pintarComponentes(){
           `<option ${k===S.rotulo.kicker?"selected":""}>${esc(k)}</option>`).join("")}
           <option value="" ${!S.rotulo.kicker?"selected":""}>(sin kicker)</option>
         </select></div>
-        <div style="font-size:11.5px;color:var(--ui-texto2)">En 9:16 se coloca en la
+        <div style="font-size:var(--est-fs-xs);color:var(--ui-texto2)">En 9:16 se coloca en la
         zona segura de TikTok/Reels automáticamente.</div></div>
     </div>`:""}
     <div class="comp ${S.mosca.activo?"on":""}" id="c-mosca">
@@ -1706,7 +1716,7 @@ function pintarProps(){
       <div class="fila"><label>Archivo</label><span style="font-size:12px">${esc(S.medio.nombre||"")}</span></div>
       <div class="fila"><label>Zoom</label>
         <input type="range" id="pr-zoom" min="100" max="400" value="${clamp(pct,100,400)}"></div>
-      <div class="fila"><label></label><span style="font-size:11.5px;color:var(--ui-texto2)">
+      <div class="fila"><label></label><span style="font-size:var(--est-fs-xs);color:var(--ui-texto2)">
         Arrastra la imagen para encuadrar · rueda del ratón = zoom</span></div>
       <button class="p-btn" id="pr-centrar">Centrar / rellenar de nuevo</button>`;
     $("#pr-zoom").oninput = e=>{
@@ -1766,7 +1776,7 @@ function pintarProps(){
       <input type="number" id="mp-tdx" value="${M.textoDX||0}" style="width:64px" title="Desplazamiento horizontal">
       <input type="number" id="mp-tdy" value="${M.textoDY||0}" style="width:64px" title="Desplazamiento vertical">
       <button class="tl-btn" id="mp-tcentrar" title="Volver a la posición original">↺</button></div>
-      <div style="font-size:11px;color:var(--ui-texto2);margin:0 0 6px">💡 En el lienzo:
+      <div style="font-size:11px;color:var(--ui-texto2);margin:0 0 6px">En el lienzo:
       un clic sobre el marco lo selecciona · <b>arrastra su firma</b> para moverla
       (o flechas del teclado) · doble clic = editar el nombre.</div>`);
     for(const f of Object.keys(FLAGS)) if(ctrl.includes(f))
@@ -1776,7 +1786,7 @@ function pintarProps(){
       html.push(`<div style="font:700 11px Archivo;letter-spacing:.12em;color:var(--ui-texto2);text-transform:uppercase;margin:10px 0 4px">Colores del estilo</div>`);
       for(const [rol, base] of Object.entries(def.roles||{})){
         const actual = M.colores[rol];
-        html.push(`<div class="fila"><label style="font-size:11.5px">${esc(rol)}</label>
+        html.push(`<div class="fila"><label style="font-size:var(--est-fs-xs)">${esc(rol)}</label>
           <div class="muestras-color" data-mrol="${esc(rol)}">
             <div class="sw ${!actual?"on":""}" data-c="" title="Automático (${esc(base)})"
                  style="background:${c[base]||"#888"};box-shadow:inset 0 0 0 3px var(--ui-panel)"></div>
@@ -1842,11 +1852,11 @@ function pintarProps(){
         <input type="range" id="pr-op" min="0.15" max="1" step="0.05" value="${t.opacidad}"></div>
       <div class="fila"><label>Sombra</label>
         <input type="checkbox" id="pr-som" ${t.sombra?"checked":""}>
-        <span style="font-size:11.5px;color:var(--ui-texto2)">legibilidad sobre foto</span></div>
+        <span style="font-size:var(--est-fs-xs);color:var(--ui-texto2)">legibilidad sobre foto</span></div>
       <div class="fila"><label>Posición</label>
         <input type="number" id="pr-x" value="${t.x}" style="width:70px">
         <input type="number" id="pr-y" value="${t.y}" style="width:70px"></div>
-      <button class="p-btn" id="pr-del">🗑 Eliminar texto</button>`;
+      <button class="p-btn" id="pr-del">Eliminar texto</button>`;
     const up = fn=>{ fn(); dibujar(); };
     $("#pr-txt").oninput = e=>up(()=>t.texto = e.target.value);
     $("#pr-txt").onchange = ()=>Hist.marcar();
@@ -1878,7 +1888,7 @@ function pintarCapas(){
   [...S.textos].reverse().forEach(t=>filas.push({id:t.id, nom:"Texto: "+t.texto.split("\n")[0].slice(0,22)}));
   if(S.cintillo) filas.push({id:"cintillo", nom:"Cintillo: "+S.cintillo.texto.slice(0,22)});
   if(S.marco.activo) filas.push({id:"marco", nom:(esVideo()?"Banda":"Marco")+" · "+S.marco.modo, fija:true});
-  if(S.medio) filas.push({id:"medio", nom:(esVideo()?"🎬 ":"🖼 ")+(S.medio.nombre||"medio"), fija:true});
+  if(S.medio) filas.push({id:"medio", nom:(esVideo()?"Video · ":"Foto · ")+(S.medio.nombre||"medio"), fija:true});
   $("#capas").innerHTML = filas.map(f=>`
     <div class="capa ${S.sel===f.id?"on":""}" data-id="${f.id}">
       <span class="nom">${esc(f.nom)}</span>
@@ -1927,45 +1937,45 @@ function mkTexto(props){
 const cintilloEn = (texto)=>({texto:rellenar(texto), x:Math.round(S.W*.045), y:Math.round(S.H*.045)});
 const PRESETS = [
   {sep:"Fotografía"},
-  {ic:"📷", nom:"Foto de actividad", des:"marco con franja de firma (tinta)",
+  {ic:"imagen", nom:"Foto de actividad", des:"marco con franja de firma (tinta)",
    ap(){ S.marco={activo:true,modo:"tinta"}; }},
-  {ic:"🤍", nom:"Foto · marco claro", des:"banda blanca con borde puka",
+  {ic:"marco", nom:"Foto · marco claro", des:"banda blanca con borde puka",
    ap(){ S.marco={activo:true,modo:"claro"}; }},
-  {ic:"🏛", nom:"Foto · logos oficiales", des:"franja blanca: logo institucional + monograma",
+  {ic:"bandera", nom:"Foto · logos oficiales", des:"franja blanca: logo institucional + monograma",
    ap(){ S.marco={activo:true,modo:"institucional"}; }},
-  {ic:"🧶", nom:"Foto · chumpi andino", des:"faja tejida q'illu/vino + firma",
+  {ic:"paleta", nom:"Foto · chumpi andino", des:"faja tejida q'illu/vino + firma",
    ap(){ S.marco={activo:true,modo:"chumpi"}; }},
-  {ic:"🌅", nom:"Foto · degradado", des:"veladura suave, sin banda dura",
+  {ic:"fondo", nom:"Foto · degradado", des:"veladura suave, sin banda dura",
    ap(){ S.marco={activo:true,modo:"degradado"}; }},
-  {ic:"🏷", nom:"Foto con cintillo", des:"marco + contexto arriba",
+  {ic:"regla", nom:"Foto con cintillo", des:"marco + contexto arriba",
    ap(){ S.marco={activo:true,modo:"tinta"};
          S.cintillo=cintilloEn("REUNIÓN DE TRABAJO · {{region}}"); }},
-  {ic:"📰", nom:"Publicación con título", des:"marco + titular y fecha",
+  {ic:"plantillas", nom:"Publicación con título", des:"marco + titular y fecha",
    ap(){ S.marco={activo:true,modo:"tinta"}; const c=CFG.colores;
          S.textos=[ mkTexto({texto:"REUNIÓN CON DOCENTES\nDE {{region}}", familia:"Archivo",
                       peso:900, px:Math.round(S.W*.062), color:c.papel, y:Math.round(S.H*.60)}),
                     mkTexto({texto:"{{sede}} · 12 de agosto de 2026", peso:600,
                       px:Math.round(S.W*.031), color:c.qillu,
                       y:Math.round(S.H*.60)-Math.round(S.W*.05)}) ]; }},
-  {ic:"💬", nom:"Cita / frase", des:"frase destacada + autoría",
+  {ic:"pluma", nom:"Cita / frase", des:"frase destacada + autoría",
    ap(){ S.marco={activo:true,modo:"tinta"}; S.cintillo=null; const c=CFG.colores;
          S.textos=[ mkTexto({texto:"“Lema del\ndespacho.”", familia:"Archivo",
                       peso:900, px:Math.round(S.W*.078), color:c.papel, y:Math.round(S.H*.30)}),
                     mkTexto({texto:"{{titular}} · {{cargo}}", peso:600,
                       px:Math.round(S.W*.028), color:c.qillu, y:Math.round(S.H*.66)}) ]; }},
-  {ic:"🗓", nom:"Efeméride", des:"fecha conmemorativa + mensaje",
+  {ic:"info", nom:"Efeméride", des:"fecha conmemorativa + mensaje",
    ap(){ S.marco={activo:true,modo:"tinta"}; const c=CFG.colores;
          S.cintillo=cintilloEn("FECHA · EFEMÉRIDE DE {{region}}");
          S.textos=[ mkTexto({texto:"ANIVERSARIO\nDE {{region}}", familia:"Archivo",
                       peso:900, px:Math.round(S.W*.06), color:c.papel, y:Math.round(S.H*.62)}) ]; }},
-  {ic:"📣", nom:"Convocatoria / invitación", des:"evento: título, fecha y lugar",
+  {ic:"volumen", nom:"Convocatoria / invitación", des:"evento: título, fecha y lugar",
    ap(){ S.marco={activo:true,modo:"tinta"}; const c=CFG.colores;
          S.cintillo=cintilloEn("CONVOCATORIA");
          S.textos=[ mkTexto({texto:"AUDIENCIA PÚBLICA\nDESCENTRALIZADA", familia:"Archivo",
                       peso:900, px:Math.round(S.W*.058), color:c.papel, y:Math.round(S.H*.55)}),
                     mkTexto({texto:"Sábado 30 de agosto · 9:00 a. m.\n{{lugar}}",
                       peso:600, px:Math.round(S.W*.03), color:c.qillu, y:Math.round(S.H*.78)}) ]; }},
-  {ic:"📊", nom:"El Dato / cifra", des:"número destacado + detalle",
+  {ic:"cuadricula", nom:"El Dato / cifra", des:"número destacado + detalle",
    ap(){ S.marco={activo:true,modo:"tinta"}; const c=CFG.colores;
          S.cintillo=cintilloEn("EL DATO");
          S.textos=[ mkTexto({texto:"S/ 45 M", familia:"Archivo", peso:900,
@@ -1973,42 +1983,42 @@ const PRESETS = [
                     mkTexto({texto:"para reactivar la agricultura\nfamiliar en {{region}}",
                       familia:"Archivo", peso:700, px:Math.round(S.W*.04), color:c.papel,
                       y:Math.round(S.H*.70)}) ]; }},
-  {ic:"📎", nom:"Comunicado", des:"cintillo + cuerpo de texto",
+  {ic:"texto", nom:"Comunicado", des:"cintillo + cuerpo de texto",
    ap(){ S.marco={activo:true,modo:"tinta"}; const c=CFG.colores;
          S.cintillo=cintilloEn("COMUNICADO");
          S.textos=[ mkTexto({texto:"Ante los hechos de público conocimiento,\nel despacho informa a la ciudadanía\nlo siguiente:",
                       peso:600, px:Math.round(S.W*.034), color:c.papel, sombra:true,
                       y:Math.round(S.H*.58)}) ]; }},
-  {ic:"🙏", nom:"Saludo institucional", des:"marco claro + título centrado",
+  {ic:"marco", nom:"Saludo institucional", des:"marco claro + título centrado",
    ap(){ S.marco={activo:true,modo:"claro"}; const c=CFG.colores; S.cintillo=null;
          S.textos=[ mkTexto({texto:"¡FELIZ DÍA DEL\nMAESTRO!", familia:"Archivo", peso:900,
                       px:Math.round(S.W*.07), color:c.tinta, sombra:false,
                       x:Math.round(S.W*.08), y:Math.round(S.H*.12)}) ]; }},
-  {ic:"📲", nom:"Estado / historia", des:"9:16 con marco (WhatsApp/FB)",
+  {ic:"vista-previa", nom:"Estado / historia", des:"9:16 con marco (WhatsApp/FB)",
    ap(){ aplicarFormato("estado_1080x1920"); S.marco={activo:true,modo:"tinta"}; }},
 
   {sep:"Video"},
-  {ic:"🔴", nom:"Video · EN VIVO", des:"rótulo EN VIVO + mosca",
+  {ic:"reproducir", nom:"Video · EN VIVO", des:"rótulo EN VIVO + mosca",
    video:true, ap(){ S.rotulo={activo:true,kicker:"EN VIVO"};
          S.mosca={...S.mosca,activo:true}; S.marco.activo=false; }},
-  {ic:"🎬", nom:"Video · banda", des:"banda institucional + mosca",
+  {ic:"video", nom:"Video · banda", des:"banda institucional + mosca",
    video:true, ap(){ S.marco={activo:true,modo:"tinta"};
          S.mosca={...S.mosca,activo:true}; S.rotulo.activo=false; }},
-  {ic:"🏛", nom:"Video · Sesión de comisión", des:"rótulo de comisión + mosca",
+  {ic:"bandera", nom:"Video · Sesión de comisión", des:"rótulo de comisión + mosca",
    video:true, ap(){ S.rotulo={activo:true,kicker:"SESIÓN DE COMISIÓN"};
          S.mosca={...S.mosca,activo:true}; S.marco.activo=false; }},
-  {ic:"🎙", nom:"Video · Audiencia pública", des:"banda + rótulo de audiencia",
+  {ic:"subtitulos", nom:"Video · Audiencia pública", des:"banda + rótulo de audiencia",
    video:true, ap(){ S.marco={activo:true,modo:"tinta"};
          S.rotulo={activo:true,kicker:"AUDIENCIA PÚBLICA"}; S.mosca={...S.mosca,activo:true}; }},
-  {ic:"🌄", nom:"Video · Visita de campo", des:"rótulo de campo + mosca",
+  {ic:"pelicula", nom:"Video · Visita de campo", des:"rótulo de campo + mosca",
    video:true, ap(){ S.rotulo={activo:true,kicker:"VISITA DE CAMPO"};
          S.mosca={...S.mosca,activo:true}; S.marco.activo=false; }},
-  {ic:"🎵", nom:"TikTok / Reels", des:"9:16, rótulo en zona segura",
+  {ic:"musica", nom:"TikTok / Reels", des:"9:16, rótulo en zona segura",
    video:true, ap(){ aplicarFormato("estado_1080x1920");
          S.rotulo={activo:true,kicker:"SESIÓN PARLAMENTARIA"}; S.marco.activo=false; }},
 
   {sep:"Utilidad"},
-  {ic:"⬜", nom:"Limpiar", des:"quitar todos los componentes",
+  {ic:"papelera", nom:"Limpiar", des:"quitar todos los componentes",
    ap(){ S.marco.activo=false; S.rotulo.activo=false; S.mosca.activo=false;
          S.cintillo=null; S.textos=[]; }},
 ];
@@ -2019,7 +2029,7 @@ function pintarPresets(){
     const dim = p.video && !esVideo();
     return `<button class="p-btn preset" data-i="${i}" ${dim?'style="opacity:.5"':""}
         title="${dim?'Carga primero un video':'Aplicar (mantiene la foto/video cargados)'}">
-      <span class="ic">${p.ic}</span><span class="txt"><b>${esc(p.nom)}</b><span>${esc(p.des)}</span></span>
+      <span class="ic">${icono(p.ic)}</span><span class="txt"><b>${esc(p.nom)}</b><span>${esc(p.des)}</span></span>
     </button>`;
   }).join("");
   $$("#presets .preset").forEach(b=>b.onclick = ()=>{
@@ -2083,12 +2093,12 @@ const MStore = (()=>{
   function _avisar(){ if(avisado)return; avisado=true;
     let b=document.getElementById("store-alerta");
     if(!b){ b=document.createElement("div"); b.id="store-alerta";
-      b.style.cssText="position:fixed;left:0;right:0;top:0;z-index:99999;background:var(--puka-600);color:#fff;padding:10px 16px;font:600 14px/1.45 system-ui,sans-serif;display:flex;gap:12px;align-items:center;box-shadow:0 2px 14px rgba(0,0,0,.4)";
+      b.style.cssText="position:fixed;left:0;right:0;top:0;z-index:99999;background:var(--est-peligro-relleno);color:var(--est-texto);padding:10px 16px;font:600 var(--est-fs-md)/1.45 var(--est-fuente);display:flex;gap:12px;align-items:center;box-shadow:var(--est-sombra-menu)";
       document.body.appendChild(b); }
     const m=document.createElement("span"); m.style.flex="1";
-    m.textContent="⚠ Un cambio no se pudo guardar en el despacho (servidor). Revisa que el servidor siga encendido para no perder tus plantillas.";
+    m.textContent="Un cambio no se pudo guardar en el despacho (servidor). Revisa que el servidor siga encendido para no perder tus plantillas.";
     const c=document.createElement("button"); c.textContent="Ocultar";
-    c.style.cssText="background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:6px;padding:6px 12px;cursor:pointer";
+    c.style.cssText="background:transparent;color:var(--est-texto);border:1px solid color-mix(in srgb,var(--est-texto) 50%,transparent);border-radius:var(--est-radio);padding:6px 12px;cursor:pointer;font:inherit";
     c.onclick=()=>{b.remove();avisado=false;};
     b.replaceChildren(m,c); }
   return {get,set,remove,boot,flush};
@@ -2147,7 +2157,7 @@ function pintarMisPlantillas(){
     const def = esLaDefault(p.comp);
     return `<button class="p-btn preset" data-i="${i}"
         title="Aplicar «${esc(p.nombre)}» (mantiene la foto/video)">
-      <span class="ic">${def?"⭐":"🗂"}</span>
+      <span class="ic">${icono(def?"bandera":"carpeta")}</span>
       <span class="txt"><b>${esc(p.nombre)}</b><span>${esc(resumenComposicion(p.comp))}</span></span>
       <span class="tpl-acc">
         <span data-a="def" class="${def?"es-def":""}" title="Fijar como predeterminada">${def?"★":"☆"}</span>
@@ -2164,7 +2174,7 @@ function pintarMisPlantillas(){
     }
     if(a==="def"){
       if(esLaDefault(p.comp)){ borrarDefault(); toast("Predeterminada quitada"); }
-      else { guardarDefault(p.comp); toast(`«${p.nombre}» será la predeterminada ⭐`); }
+      else { guardarDefault(p.comp); toast(`«${p.nombre}» será la predeterminada`); }
       pintarMisPlantillas(); return;
     }
     aplicarComposicion(p.comp); toast(`Plantilla aplicada: ${p.nombre}`);
@@ -2202,7 +2212,7 @@ function guardarComoNueva(){
 }
 function guardarPredeterminada(){
   guardarDefault(plantillaActual()); pintarMisPlantillas();
-  toast("Predeterminada guardada ⭐ — se abrirá sola la próxima vez");
+  toast("Predeterminada guardada: se abrirá sola la próxima vez");
 }
 function quitarPredeterminada(){ borrarDefault(); pintarMisPlantillas(); toast("Predeterminada quitada"); }
 
@@ -2218,9 +2228,9 @@ const _btnPl = $("#btn-plantilla"); if(_btnPl) _btnPl.onclick = (e)=>{
   const it = (a,t,s)=>`<button data-a="${a}" style="display:block;width:100%;text-align:left;background:none;`
     + `border:0;color:var(--est-texto);padding:8px 10px;border-radius:var(--est-radio-sm);cursor:pointer;line-height:1.35">`
     + `${t}${s?`<br><span style="color:var(--ui-texto2);font-size:11px">${s}</span>`:""}</button>`;
-  m.innerHTML = it("new","💾&nbsp; Guardar como nueva plantilla","Crea una variante en «Mis plantillas» (Ctrl+S)")
-    + it("def","⭐&nbsp; Guardar como predeterminada","Se abrirá sola la próxima vez que entres")
-    + (hayDef ? it("clr","✖&nbsp; Quitar predeterminada","") : "");
+  m.innerHTML = it("new","Guardar como nueva plantilla","Crea una variante en «Mis plantillas» (Ctrl+S)")
+    + it("def","Guardar como predeterminada","Se abrirá sola la próxima vez que entres")
+    + (hayDef ? it("clr","Quitar predeterminada","") : "");
   document.body.appendChild(m);
   m.querySelectorAll("button").forEach(b=>{
     b.onmouseenter = ()=>b.style.background = "var(--est-sup-hover)";
@@ -2266,12 +2276,12 @@ $("#btn-export").onclick = ()=>{
   abrirModal(`<h3>Exportar ${esVideo()?"video (MP4)":"fotografía"}</h3>
     <div class="fila"><label>Nombre</label><input type="text" id="x-nom" value="${nombreDef}"></div>
     <div class="fila"><label>Canal</label><select id="x-canal">${canalOpts}</select></div>
-    ${esVideo() ? `<div style="font-size:12.5px;color:var(--ui-texto2);margin:6px 0">
+    ${esVideo() ? `<div style="font-size:var(--est-fs-sm);color:var(--ui-texto2);margin:6px 0">
         ${segsV().length>1
           ? `Se exportan ${segsV().length} tramos unidos (total ${fmtT(durSegs())})`
-          : `Se exporta el tramo ⟦ ${fmtT(S.video.ini)} – ${fmtT(S.video.fin)} ⟧`} a ${S.W}×${S.H}
+          : `Se exporta el tramo ⟦ ${fmtT(S.video.ini)} a ${fmtT(S.video.fin)} ⟧`} a ${S.W}×${S.H}
         con los overlays visibles (ffmpeg, en esta computadora).</div>
-        <div style="font-size:12.5px;color:var(--ui-texto2);margin:6px 0">¿Varios clips, títulos, transiciones,
+        <div style="font-size:var(--est-fs-sm);color:var(--ui-texto2);margin:6px 0">¿Varios clips, títulos, transiciones,
         música o subtítulos automáticos? <a class="enlace" href="video.html?medio=${encodeURIComponent(S.medio.url)}&tipo=video&nombre=${encodeURIComponent(S.medio.nombre||"")}">Abrir este video en el editor de video</a>.</div>`
       : `<div class="fila"><label>Tipo</label><select id="x-tipo">
           <option value="jpg">JPG (redes)</option><option value="png">PNG</option></select></div>`}
@@ -2308,9 +2318,9 @@ async function exportarFoto(){
     abrirModal(`<h3>✓ Fotografía exportada</h3>
       <p><b>${esc(d.archivo)}</b> quedó guardada en
       <code>${esc((d.url||"").replace(BASE,"/").replace(/^\//,"prensa/").replace(/\/[^/]*$/,"/"))}</code>${d.banco_url ?
-      `<br>y copiada al <b>banco compartido</b> (editadas-editor) — ya puedes usarla
+      `<br>y copiada al <b>banco compartido</b> (editadas-editor); ya puedes usarla
       en el <a class="enlace" href="editor.html">editor de publicaciones</a> (panel
-      Imagen → 🔄).` : "."}</p>
+      Imagen, botón «Releer la carpeta»).` : "."}</p>
       <div style="text-align:right">
         <a class="tb-btn" href="${d.url}" download>⬇ Descargar</a>
         <button class="tb-btn primario" onclick="cerrarModal()">Listo</button></div>`);
@@ -2351,7 +2361,7 @@ async function exportarVideo(){
             <a class="tb-btn" href="${t.url}" download>⬇ Descargar MP4</a>
             <button class="tb-btn primario" onclick="cerrarModal()">Listo</button></div>`);
       }else if(t.estado === "error"){ clearInterval(timer);
-        abrirModal(`<h3>✗ Error al exportar</h3><p style="font-size:12.5px">${esc(t.error||"")}</p>
+        abrirModal(`<h3>✗ Error al exportar</h3><p style="font-size:var(--est-fs-sm)">${esc(t.error||"")}</p>
           <div style="text-align:right"><button class="tb-btn" onclick="cerrarModal()">Cerrar</button></div>`);
       }
     }, 1200);
@@ -2363,13 +2373,13 @@ $("#btn-proyecto").onclick = async ()=>{
   let lista = [];
   try{ lista = await (await fetch(api("/api/proyectos-media"))).json(); }catch(_){ }
   lista = lista.filter(p => !String(p.nombre).startsWith("video-"));   // los de video.html se abren allí
-  abrirModal(`<h3>💾 Proyectos</h3>
+  abrirModal(`<h3>Proyectos</h3>
     <div class="fila"><input type="text" id="py-nom" placeholder="nombre del proyecto"
       value="${esc(S.medio?.nombre?.replace(/\.[^.]+$/,"")||"pieza")}">
       <button class="tb-btn primario" id="py-guardar">Guardar</button></div>
     <div style="max-height:40vh;overflow:auto">${lista.map(p=>`
       <button class="p-btn" data-py="${esc(p.nombre)}"><b>${esc(p.nombre)}</b>
-        <span style="color:var(--ui-texto2);font-size:11.5px"> · ${p.fecha}</span></button>`).join("")
+        <span style="color:var(--ui-texto2);font-size:var(--est-fs-xs)"> · ${p.fecha}</span></button>`).join("")
       || '<div style="color:var(--ui-texto2)">No hay proyectos guardados aún.</div>'}</div>
     <div style="text-align:right;margin-top:8px">
       <button class="tb-btn" onclick="cerrarModal()">Cerrar</button></div>`);
@@ -2415,7 +2425,7 @@ document.addEventListener("keydown", ev=>{
     S.ajustes={br:100,ct:100,sat:100,hue:0,blur:0};
     S.video={ini:0,fin:0,dur:0,segs:[]};
     pintarTodo(); Hist.marcar();
-    toast("Todo en blanco — listo para empezar de cero");
+    toast("Todo en blanco: listo para empezar de cero");
   }else if(ev.key.startsWith("Arrow")){
     const paso = ev.shiftKey?10:1;
     if(S.sel === "marco" && S.marco.activo){
@@ -2460,7 +2470,7 @@ function pintarTodo(){
   window.addEventListener("pagehide",_flush);
   window.addEventListener("beforeunload",_flush);
   document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden")_flush(); });
-  // Arranque: plantilla predeterminada del usuario (⭐) o formato por defecto.
+  // Arranque: plantilla predeterminada del usuario o formato por defecto.
   const def = leerDefault();
   if(def) aplicarComposicion(def);
   else { aplicarFormato(S.formato); pintarTodo(); Hist.marcar(); }
@@ -2469,6 +2479,15 @@ function pintarTodo(){
   const q = new URLSearchParams(location.search);
   if(q.get("imagen")) usarMedio(q.get("imagen"), "foto", decodeURIComponent(q.get("imagen").split("/").pop()));
   if(q.get("video")) usarMedio(q.get("video"), "video", decodeURIComponent(q.get("video").split("/").pop()));
+  // ?proyecto=<nombre>: abre un proyecto guardado (lo usa «Recientes» de Prensa, 2026-11-21)
+  if(q.get("proyecto")) (async()=>{
+    try{
+      const p = await (await fetch(api("/api/proyecto-media?nombre=")+encodeURIComponent(q.get("proyecto")))).json();
+      const datos = p.datos;
+      if(datos.medio) await usarMedio(datos.medio.url, datos.medio.tipo, datos.medio.nombre);
+      Hist.aplicar(JSON.stringify(datos.estado)); Hist.marcar(); toast("Proyecto cargado ✓");
+    }catch(e){ toast("No se pudo cargar el proyecto"); }
+  })();
 })();
 
 /* ---------------- Riel del estudio: salta a cada sección del panel izquierdo ---------------- */

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Estudio · Fotos</title>
 <link rel="stylesheet" href="estudio-tema.css"><!-- tema único del estudio: tokens --est-* y componentes .est-* -->
+<script src="estudio-anfitrion.js"></script><!-- el tema del anfitrión (Qillqa): su paleta oscura, su tinta y su letra -->
 <script src="estudio-iconos.js"></script><!-- juego único de íconos de la interfaz: icono("nombre") -->
 <script src="estudio-movil.js" defer></script><!-- teléfono: paneles en cajones, cabecera deslizable -->
 <!--
@@ -55,7 +56,7 @@ body{display:grid; grid-template-rows:var(--est-alto-cabecera) 1fr var(--est-alt
 .foto img{width:100%; height:100%; object-fit:cover; display:block;}
 .foto:hover{border-color:var(--est-acento-linea);}
 .foto:focus-visible{box-shadow:var(--est-foco);}
-.foto span{position:absolute; left:0; right:0; bottom:0; padding:2px 4px; font-size:10px; color:var(--est-texto);
+.foto span{position:absolute; left:0; right:0; bottom:0; padding:2px 4px; font-size:var(--est-fs-xs); color:var(--est-texto);
   background:color-mix(in srgb,var(--est-sup-0) 78%,transparent); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
 /* formatos */
 .formato{display:flex; align-items:center; gap:var(--est-esp-2); width:100%; padding:6px 8px; margin-bottom:4px;
@@ -84,10 +85,12 @@ body{display:grid; grid-template-rows:var(--est-alto-cabecera) 1fr var(--est-alt
 .deslizador{display:grid; grid-template-columns:64px 1fr 40px; align-items:center; gap:6px; margin-bottom:4px;
   font-size:var(--est-fs-sm); color:var(--est-texto-3);}
 .deslizador output{text-align:right; font-variant-numeric:tabular-nums; color:var(--est-texto-2);}
+/* el tema común deja el deslizador en 18 px de alto: a 24 px (Fitts y WCAG 2.5.8, 2026-11-14; la calidad al exportar) */
+.deslizador input[type=range]{height:24px;}
 /* tipografías */
 .tipografias{display:flex; flex-direction:column; gap:4px; margin-top:var(--est-esp-2); max-height:240px; overflow:auto;}
 .tipografia{display:flex; align-items:baseline; gap:6px; padding:6px 8px; background:var(--est-sup-3); border:1px solid var(--est-borde);
-  border-radius:var(--est-radio); color:var(--est-texto); cursor:pointer; text-align:left; font-size:17px;}
+  border-radius:var(--est-radio); color:var(--est-texto); cursor:pointer; text-align:left; font-size:16px;}
 .tipografia:hover{border-color:var(--est-acento-linea);}
 .tipografia small{margin-left:auto; font:var(--est-fs-xs)/1 var(--est-fuente); color:var(--est-texto-3);}
 /* proyectos */

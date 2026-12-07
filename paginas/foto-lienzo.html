@@ -10,6 +10,7 @@
 <base href="vendor/minipaint/">
 <title>Estudio · Fotos · lienzo</title>
 <link rel="stylesheet" href="../../estudio-tema.css">
+<script src="../../estudio-anfitrion.js"></script><!-- el tema del anfitrión (Qillqa): su paleta oscura, su tinta y su letra -->
 <script src="dist/bundle.js"></script>
 <!--
   foto-lienzo.html — MARCO del motor de capas del editor de fotos (foto.html). Reproduce el esqueleto del
@@ -137,6 +138,22 @@ html:root body{font-family:var(--est-fuente); background:var(--est-sup-1); color
   border-radius:var(--est-radio); text-shadow:none; font-family:var(--est-fuente);}
 .alertify-notifier .ajs-message.ajs-error{border-color:var(--est-peligro-relleno);}
 .alertify-notifier .ajs-message.ajs-success{border-color:var(--est-exito);}
+/* En el teléfono el menú (Archivo, Editar, Vista…) se desliza de lado en vez de aplastarse: a 375 px cada entrada
+   quedaba de 23 px de ancho y cortada («Arc», «Ed»; Fitts y WCAG 2.5.8, 2026-11-14). El desplegable cuelga del <nav>,
+   no de la lista, así que el desplazamiento no lo recorta. */
+@media (max-width:760px){
+  .main_menu .menu_bar{overflow-x:auto; scrollbar-width:none; flex-wrap:nowrap;}
+  .main_menu .menu_bar>li{flex:none;}
+}
+/* Fitts y WCAG 2.5.8 (2026-11-14): los controles del motor bajaban a 12 a 23 px (zoom, capas, «Reiniciar», el ojo y la
+   X de cada capa) y las flechas de los números iban apiladas de 20 × 14 px. Todo control a 24 px como mínimo; las
+   flechas, lado a lado y de alto completo, como el zoom de la vista previa. */
+.sidebar_right :is(button,input:not([type=checkbox],[type=radio]),select){min-height:24px;}
+.sidebar_right :is(.layer_add,.layer_duplicate,.layer_raster,.layers_arrow,.visibility,.delete){min-width:24px;}
+.ui_number_input{min-width:96px;}
+.ui_number_input input{padding-right:52px;}
+.ui_number_input :is(.increase_number,.decrease_number){top:0; bottom:0; height:auto; width:24px;}
+.ui_number_input .decrease_number{right:24px;}
 </style>
 </body>
 </html>

@@ -45,6 +45,8 @@ export default function Fotos(props: PropsFotos) {
   const pieza = props.pieza ?? (Number(consulta.get('pieza')) || 0)
   const imagen = props.imagen !== undefined ? props.imagen : consulta.get('imagen')
   const video = props.video ?? consulta.get('video') ?? ''
+  // «Recientes» de Prensa abre un proyecto guardado: `?proyecto=<nombre>` llega a la página tal cual.
+  const proyecto = consulta.get('proyecto') ?? ''
   const [estado, setEstado] = useState<Estado>({ tipo: 'cargando' })
   const [intento, setIntento] = useState(0)
 
@@ -64,6 +66,7 @@ export default function Fotos(props: PropsFotos) {
   const params = new URLSearchParams()
   if (imagen) params.set('imagen', imagen)
   if (vista === 'media' && video) params.set('video', video)
+  if (proyecto && !imagen) params.set('proyecto', proyecto)
   const src = `/api/fotos/${PAGINAS[vista]}${params.size ? `?${params}` : ''}`
 
   const quitarPieza = () => {
