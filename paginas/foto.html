@@ -8,6 +8,7 @@
 <script src="estudio-anfitrion.js"></script><!-- el tema del anfitrión (Qillqa): su paleta oscura, su tinta y su letra -->
 <script src="estudio-iconos.js"></script><!-- juego único de íconos de la interfaz: icono("nombre") -->
 <script src="estudio-movil.js" defer></script><!-- teléfono: paneles en cajones, cabecera deslizable -->
+<script src="estudio-banco.js"></script><!-- el banco como la Mediateca: su búsqueda, sus días, pintado por partes -->
 <!--
   EDITOR DE FOTOS del estudio (capas y retoque, al estilo de Photoshop o GIMP) — hermano de editor.html
   (publicaciones) y media.html (fotos y videos con plantilla).
@@ -161,7 +162,7 @@ body{display:grid; grid-template-rows:var(--est-alto-cabecera) 1fr var(--est-alt
               <button data-modo="capa" title="La foto se añade como capa encima de lo que hay">Capa nueva</button>
             </div>
           </div>
-          <input class="est-campo ancho" id="banco-buscar" type="search" placeholder="Buscar en el banco y la Fototeca…" autocomplete="off">
+          <input class="est-campo ancho" id="banco-buscar" type="search" placeholder="Buscar: título, pie, lugar, etiqueta, álbum…" autocomplete="off">
           <div class="est-fila" style="margin-top:8px;margin-bottom:0">
             <span class="est-nota" id="banco-cuenta">—</span><span class="est-empuje"></span>
             <button class="est-boton est-boton--sm" id="b-banco-refrescar" title="Volver a leer el banco"><i class="ico ico--sm" data-ico="refrescar"></i>Refrescar</button>
@@ -172,7 +173,7 @@ body{display:grid; grid-template-rows:var(--est-alto-cabecera) 1fr var(--est-alt
           <div class="est-seccion__titulo">Desde esta computadora</div>
           <button class="est-boton est-boton--borde ancho" id="b-subir-2"><i class="ico" data-ico="subir"></i>Abrir archivo…</button>
           <label class="est-fila" style="margin-top:8px"><input type="checkbox" id="subir-al-banco" checked>
-            <span class="est-nota">Guardar también la foto en el banco (y en la Fototeca, si el estudio está integrado)</span></label>
+            <span class="est-nota">Guardar también la foto en la Mediateca (si el estudio está integrado)</span></label>
         </div>
       </section>
 
@@ -750,7 +751,7 @@ const conFototeca = () => E.servidor && E.salud.fototeca === true;
 /* ================= abrir ================= */
 function anotarOrigen(url, nombre){
   if(url && !String(url).startsWith("data:")) E.origenes.add(url);
-  const n = (String(nombre || "").match(/^Fototeca \/.*\(n\.º (\d+)\)/) || [])[1];
+  const n = (String(nombre || "").match(/^(?:Fototeca|Mediateca) \/.*\(n\.º (\d+)\)/) || [])[1];
   if(n) E.fotos.add(Number(n));
   if(!E.titulo && nombre) E.titulo = String(nombre).replace(/^.*\/\s*/, "").replace(/\.[a-z0-9]+$/i, "");
 }
@@ -801,15 +802,21 @@ function miniatura(url){
   const i = url.indexOf("/banco/");
   return i >= 0 && !/\.(svg|gif)$/i.test(url) ? api("/miniatura/" + url.slice(i + 7)) : url;
 }
+/* El banco es la Mediateca (lo que ella muestra en «Todas», por día y en su orden) y, al final, lo propio del editor.
+   estudio-banco.js pone la búsqueda, los días y el pintado por partes; sin él (servidor viejo), la lista plana. */
+const EB = window.EstudioBanco || {coincide: (it, q) => !q || (it.name + " " + (it.credito || "")).toLowerCase().includes(q.toLowerCase()),
+  agrupar: l => [{nombre: "", items: l}], titulo: it => it.name, vista: it => `<img loading="lazy" decoding="async" alt="" src="${esc(miniatura(it.url))}">`,
+  pintar: (c, g, o) => { c.innerHTML = g[0].items.slice(0, 300).map(o.celda).join(""); }};
 function pintarBanco(){
-  const q = $("#banco-buscar").value.trim().toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "");
-  const lista = E.banco.filter(it => !q || (it.name + " " + (it.credito || "")).toLowerCase()
-    .normalize("NFKD").replace(/[̀-ͯ]/g, "").includes(q));
-  $("#banco-cuenta").textContent = lista.length + " de " + E.banco.length + " fotos";
-  const caja = $("#banco-rejilla");
-  caja.innerHTML = lista.slice(0, 300).map((it, i) =>
-    `<button class="foto" data-i="${E.banco.indexOf(it)}" title="${esc(it.name)}${it.credito ? " · " + esc(it.credito) : ""}">
-       <img loading="lazy" decoding="async" alt="" src="${esc(miniatura(it.url))}"><span>${esc(it.name.split(" / ").pop())}</span></button>`).join("");
+  const q = $("#banco-buscar").value.trim();
+  E.banco.forEach((it, i) => { it.__i = i; });
+  const lista = E.banco.filter(it => EB.coincide(it, q));
+  const n = x => x.toLocaleString("es-PE");
+  $("#banco-cuenta").textContent = (q ? n(lista.length) + " de " : "") + n(E.banco.length) + " fotos";
+  EB.pintar($("#banco-rejilla"), EB.agrupar(lista), {
+    celda: it => `<button class="foto" data-i="${it.__i}" title="${esc(EB.titulo(it))}">${EB.vista(it)}`
+      + `<span>${esc(it.name.split(" / ").pop())}</span></button>`,
+    vacio: `<p class="est-nota" style="grid-column:1/-1">${q ? "Nada coincide con «" + esc(q) + "»." : "El banco está vacío."}</p>`});
 }
 
 /* ================= formato ================= */

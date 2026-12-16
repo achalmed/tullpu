@@ -182,17 +182,46 @@ def test_pieza_que_no_existe(mediateca):
     assert c.post("/api/fotos/sesion", json={"pieza": 77}).status_code == 404
 
 
-def test_el_selector_trae_la_mediateca_y_la_materializa(mediateca, entorno):
-    c, _ = mediateca
+def test_el_banco_trae_todas_las_de_la_mediateca_y_las_enlaza(mediateca, entorno):
+    """El banco ve lo que la Mediateca muestra en «Todas» (fotos y videos), y lo pedido queda en el banco como enlace
+    duro al archivo de la Mediateca, nunca como copia (2026-12-15)."""
+    c, falsa = mediateca
     tmp, _ = entorno
     assert c.get("/api/fotos/api/health").json()["fototeca"] is True
-    primera = c.get("/api/fotos/api/media").json()["imagenes"][0]
-    assert primera == {"name": "Fototeca / Prensa / Visita (n.º 5)", "url": "/api/fotos/banco/fototeca/ft-5-0.jpg",
-                       "credito": "", "carpeta": "Fototeca"}
+    media = c.get("/api/fotos/api/media").json()
+    primera = media["imagenes"][0]
+    assert primera["name"] == "Mediateca / SR-03 / Visita (n.º 5)" and primera["carpeta"] == "Mediateca"
+    assert primera["url"] == "/api/fotos/banco/fototeca/ft-5-0.jpg"
+    assert primera["mediateca"] == {"id": 5, "medio": "foto", "fecha": "2026-12-14T19:08:57-05:00", "album": "SR-03",
+                                    "titulo": "Visita", "pie": "Visita al instituto", "etiquetas": ["Semana"],
+                                    "lugar": "Huanta", "favorita": False, "duracion": None}
     assert c.get(primera["url"]).content == PNG
-    assert (tmp / "banco" / "fototeca" / "ft-5-0.jpg").is_file()
+    enlazada = tmp / "banco" / "fototeca" / "ft-5-0.jpg"
+    assert enlazada.stat().st_ino == (falsa.dir / "derivado.jpg").stat().st_ino   # el mismo archivo, sin copia
     assert c.get("/api/fotos/miniatura/fototeca/ft-5-0.jpg").content == PNG
     assert c.get("/api/fotos/banco/fototeca/ft-6-0.jpg").status_code == 404
+    # El video de la Mediateca, entre los videos del banco y servido desde su original.
+    video = media["videos"][0]
+    assert video["url"] == "/api/fotos/banco/fototeca/fv-7.mp4" and video["mediateca"]["medio"] == "video"
+    assert c.get(video["url"]).content == b"video"
+    assert (tmp / "banco" / "fototeca" / "fv-7.mp4").stat().st_ino == (falsa.dir / "o" / "7.mp4").stat().st_ino
+    assert c.get("/api/fotos/miniatura/fototeca/fv-7.mp4").content == PNG
+
+
+def test_desduplicar_cambia_las_copias_viejas_por_enlaces(mediateca, entorno):
+    _, falsa = mediateca
+    tmp, _ = entorno
+    banco = tmp / "banco"
+    (banco / "fototeca").mkdir(parents=True, exist_ok=True)
+    (banco / "fototeca" / "ft-5-0.jpg").write_bytes(PNG)        # la copia completa de antes
+    (banco / "fototeca" / "ft-9-0.jpg").write_bytes(PNG)        # una foto que ya no está en la Mediateca
+    fichas = {5: {"archivo": "o/5.jpg", "sha256": "ab", "ajustes": {}}}
+    simulado = estudio_mediateca.desduplicar(banco, fichas)
+    assert simulado == {"revisadas": 2, "enlazadas": 1, "bytes": len(PNG), "distintas": 0, "sin_origen": 1}
+    assert (banco / "fototeca" / "ft-5-0.jpg").stat().st_nlink == 1   # simular no toca nada
+    estudio_mediateca.desduplicar(banco, fichas, aplicar=True)
+    assert (banco / "fototeca" / "ft-5-0.jpg").stat().st_ino == (falsa.dir / "derivado.jpg").stat().st_ino
+    assert estudio_mediateca.desduplicar(banco, fichas)["revisadas"] == 1   # lo enlazado ya no se revisa
 
 
 def test_lo_exportado_va_a_la_mediateca_con_su_pieza(mediateca, entorno):

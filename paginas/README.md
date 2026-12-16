@@ -5,7 +5,7 @@ estado: activo
 # paginas/ — las páginas del editor de fotos
 
 Las sirve la base común de los editores (Ruray) bajo `/api/fotos/` (`Editor.carpeta` de `tullpu/api.py`): primero de
-aquí y, lo común del estudio (`estudio-tema.css`, `estudio-iconos.js`, `estudio-movil.js`), desde Ruray. Piden todo
+aquí y, lo común del estudio (`estudio-tema.css`, `estudio-iconos.js`, `estudio-movil.js`, `estudio-banco.js`), desde Ruray. Piden todo
 relativo a su carpeta (`api("api/x")` → `/api/fotos/api/x`); no se reescriben para el servidor.
 
 | archivo | para qué | manual |

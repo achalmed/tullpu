@@ -6,6 +6,18 @@ estado: activo
 
 ## [Unreleased]
 
+### Cambiado
+
+- **El banco de Fotos y de Formatos y marcos es la Mediateca** (2026-12-15): lo de «Todas», por día y en su orden, con
+  su búsqueda (título, pie, lugar, etiqueta, álbum) y pintado por partes (`estudio-banco.js` de Ruray); Formatos y
+  marcos suma la búsqueda y los videos de la Mediateca. Antes, 304 fotos de 1 146.
+
+### Arreglado
+
+- **Formatos y marcos abría con «No se pudo cargar el video»** y una capa de video vacía: Qillqa le pasa en `?video=`
+  la base del editor de videos (`/api/videos/`), y el enlace profundo la tomaba por un video que abrir. Una carpeta ya
+  no se abre.
+
 ### Añadido
 
 - **«Recientes» de Prensa** (2026-11-21): `Fotos` reenvía `?proyecto=<nombre>` a la página, y `media.html` lo abre como

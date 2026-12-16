@@ -8,6 +8,7 @@
 <script src="estudio-anfitrion.js"></script><!-- el tema del anfitrión (Qillqa): su paleta oscura, su tinta y su letra -->
 <script src="estudio-iconos.js"></script><!-- juego único de íconos de la interfaz: icono("nombre") -->
 <script src="estudio-movil.js" defer></script><!-- teléfono: paneles en cajones, cabecera deslizable -->
+<script src="estudio-banco.js"></script><!-- el banco como la Mediateca: su búsqueda, sus días, pintado por partes -->
 <!--
   EDITOR DE FOTOS Y VIDEOS del despacho — app hermana de editor.html.
   Autocontenido (este archivo) + servidor local (servidor/servidor.py), que
@@ -137,12 +138,6 @@
         font-size:var(--est-fs-xs); white-space:nowrap}
   .tagchip:hover{color:var(--est-texto); border-color:var(--est-borde-fuerte)}
   .tagchip.on{background:var(--est-acento); border-color:transparent; color:var(--est-texto-sobre-acento)}
-  .banco-sep{grid-column:1/-1; display:flex; align-items:center; gap:7px; margin:9px 0 1px}
-  .banco-sep .sep-linea{flex:1; height:1px; background:var(--est-borde-control)}
-  .banco-sep .sep-nom{font-weight:var(--est-peso-fuerte); font-size:var(--est-fs-xs); color:var(--est-texto-2); white-space:nowrap;
-    overflow:hidden; text-overflow:ellipsis; max-width:58%}
-  .banco-sep .sep-cnt{font-weight:var(--est-peso-fuerte); font-size:var(--est-fs-xs); color:var(--est-texto-3); background:var(--est-sup-4);
-    border-radius:var(--est-radio-redondo); padding:1px 6px; flex:none}
   #banco{display:grid; grid-template-columns:repeat(3,1fr); gap:4px; max-height:228px; overflow-y:auto}
   #banco .mini{position:relative; aspect-ratio:1; border-radius:var(--est-radio-sm); overflow:hidden;
         border:1px solid var(--est-borde); cursor:pointer; background:var(--est-sup-0)}
@@ -279,6 +274,7 @@
         <button id="tab-videos">Videos</button>
         <button id="tab-refrescar" title="Refrescar banco" aria-label="Refrescar banco"><i class="ico ico--sm" data-ico="refrescar"></i></button>
       </div>
+      <input type="search" id="banco-buscar" class="est-campo" placeholder="Buscar: título, pie, lugar, etiqueta, álbum…" autocomplete="off" style="width:100%;margin-bottom:6px">
       <div id="banco-etiquetas"></div>
       <div id="banco"></div>
     </div>
@@ -1548,40 +1544,34 @@ function actualizarTimeline(fuerte=false){
 /* ---------------- Paneles: banco ---------------- */
 let bancoTab = "fotos";
 let bancoFiltro = "";
+/* El banco es la Mediateca (lo que ella muestra en «Todas», fotos y videos, por día y en su orden) y, al final, lo propio
+   del editor. estudio-banco.js pone la búsqueda, los días y el pintado por partes; sin él (servidor viejo), la lista plana. */
+const EB = window.EstudioBanco || {coincide: (it, q) => !q || (it.name || "").toLowerCase().includes(q.toLowerCase()),
+  agrupar: l => [{nombre: "", items: l}], titulo: it => it.name || "",
+  vista: it => bancoTab === "fotos" ? `<img loading="lazy" decoding="async" src="${api("/miniatura/" + it.url.slice(it.url.indexOf("/banco/") + 7))}">`
+    : `<video preload="metadata" src="${it.url}#t=0.4"></video>`,
+  pintar: (c, g, o) => { c.innerHTML = g[0].items.slice(0, 300).map(o.celda).join(""); o.alPintar([...c.children]); }};
 function pintarBanco(){
-  const todo = bancoTab==="fotos" ? BANCO.imagenes : BANCO.videos;
-  const cs = [...new Set(todo.map(it=>it.carpeta||"General"))].sort();
-  const lista = bancoFiltro ? todo.filter(it=>(it.carpeta||"General")===bancoFiltro) : todo;
-  const chip = (v,t)=>`<button class="tagchip${bancoFiltro===v?" on":""}" data-tag="${v}">${esc(t)}</button>`;
-  $("#banco-etiquetas").innerHTML = todo.length
-    ? chip("","Todas") + cs.map(c=>chip(c,c)).join("") : "";
-  // agrupar por SUBCARPETA dentro de la etiqueta, con separadores visuales
-  const subgrupoDe = it=>{ let r=(it.name||"").split(" / ").slice(0,-1);
-    if(bancoFiltro && r[0]===bancoFiltro) r=r.slice(1);
-    return r.join("  ›  ") || (bancoFiltro?"· directas en la etiqueta ·":"General"); };
-  const grupos = new Map();
-  lista.forEach((it,i)=>{ const g=subgrupoDe(it); if(!grupos.has(g))grupos.set(g,[]); grupos.get(g).push({it,i}); });
-  const mini = (it,i)=>`<div class="mini" data-i="${i}" title="${esc(it.name)}${it.credito? "\n"+esc(it.credito):""}">
-      ${bancoTab==="fotos"
-        ? `<img loading="lazy" decoding="async" src="${api("/miniatura/"+it.url.slice(it.url.indexOf("/banco/")+7))}">`
-        : `<video preload="metadata" src="${it.url}#t=0.4"></video><span class="vid">${icono("video","ico--sm")}</span>`}</div>`;
-  let html="";
-  const unSolo = grupos.size<=1;
-  for(const [g,items] of grupos){
-    if(!unSolo) html+=`<div class="banco-sep"><span class="sep-linea"></span>`
-      +`<span class="sep-nom">${esc(g)}</span><span class="sep-cnt">${items.length}</span>`
-      +`<span class="sep-linea"></span></div>`;
-    html+=items.map(({it,i})=>mini(it,i)).join("");
-  }
-  $("#banco").innerHTML = html || `<div class="vacio" style="grid-column:1/-1;color:var(--ui-texto2)">
-      (vacío${bancoFiltro?" en «"+esc(bancoFiltro)+"»":"; sube archivos o agrégalos a recursos/"})</div>`;
-  $$("#banco-etiquetas [data-tag]").forEach(t=>t.onclick = ()=>{ bancoFiltro=t.dataset.tag; pintarBanco(); });
-  $$("#banco .mini").forEach(el=>el.onclick = ()=>{
-    const it = lista[+el.dataset.i];
-    usarMedio(it.url, bancoTab==="fotos" ? "foto":"video", it.name);
-    if(it.credito) toast("Crédito: "+it.credito, 4000);
-  });
+  const todo = (bancoTab === "fotos" ? BANCO.imagenes : BANCO.videos) || [];
+  const cs = [...new Set(todo.map(it => it.carpeta || "General"))].sort();
+  if(bancoFiltro && !cs.includes(bancoFiltro)) bancoFiltro = "";
+  const q = ($("#banco-buscar") || {}).value || "";
+  const lista = todo.filter(it => (!bancoFiltro || (it.carpeta || "General") === bancoFiltro) && EB.coincide(it, q));
+  const chip = (v, t) => `<button class="tagchip${bancoFiltro === v ? " on" : ""}" data-tag="${esc(v)}">${esc(t)}</button>`;
+  $("#banco-etiquetas").innerHTML = cs.length > 1 ? chip("", "Todas") + cs.map(c => chip(c, c)).join("") : "";
+  $$("#banco-etiquetas [data-tag]").forEach(t => t.onclick = () => { bancoFiltro = t.dataset.tag; pintarBanco(); });
+  todo.forEach((it, i) => { it.__i = i; });
+  EB.pintar($("#banco"), EB.agrupar(lista), {
+    celda: it => `<div class="mini" data-i="${it.__i}" title="${esc(EB.titulo(it))}">${EB.vista(it)}`
+      + (bancoTab === "videos" ? `<span class="vid">${icono("video", "ico--sm")}</span>` : "") + `</div>`,
+    alPintar: nodos => nodos.forEach(el => { if(!el.classList.contains("mini")) return;
+      el.onclick = () => { const it = todo[+el.dataset.i];
+        usarMedio(it.url, bancoTab === "fotos" ? "foto" : "video", it.name);
+        if(it.credito) toast("Crédito: " + it.credito, 4000); }; }),
+    vacio: `<div class="vacio" style="grid-column:1/-1;color:var(--ui-texto2)">${q ? "Nada coincide con «" + esc(q) + "»."
+      : "(vacío" + (bancoFiltro ? " en «" + esc(bancoFiltro) + "»" : "; sube archivos o agrégalos a la Mediateca") + ")"}</div>`});
 }
+$("#banco-buscar").oninput = pintarBanco;
 $("#tab-fotos").onclick = ()=>{ bancoTab="fotos"; $("#tab-fotos").classList.add("on");
   $("#tab-videos").classList.remove("on"); pintarBanco(); };
 $("#tab-videos").onclick = ()=>{ bancoTab="videos"; $("#tab-videos").classList.add("on");
@@ -2478,7 +2468,10 @@ function pintarTodo(){
   // Enlaces profundos: media.html?imagen=/banco/... | ?video=/banco/...
   const q = new URLSearchParams(location.search);
   if(q.get("imagen")) usarMedio(q.get("imagen"), "foto", decodeURIComponent(q.get("imagen").split("/").pop()));
-  if(q.get("video")) usarMedio(q.get("video"), "video", decodeURIComponent(q.get("video").split("/").pop()));
+  // ?video= también trae la BASE del editor de videos («/api/videos/», ver VIDEO_BASE): una carpeta no es un video que
+  // abrir (2026-12-15: Formatos y marcos abría con «No se pudo cargar el video» y una capa de video vacía).
+  if(q.get("video") && !q.get("video").endsWith("/"))
+    usarMedio(q.get("video"), "video", decodeURIComponent(q.get("video").split("/").pop()));
   // ?proyecto=<nombre>: abre un proyecto guardado (lo usa «Recientes» de Prensa, 2026-11-21)
   if(q.get("proyecto")) (async()=>{
     try{
